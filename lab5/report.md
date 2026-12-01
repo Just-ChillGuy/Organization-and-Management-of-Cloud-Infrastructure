@@ -32,3 +32,27 @@
 Замечание по цене. По прайсу за ГБ EFS Standard (~$0.30) дороже EBS gp3 (~$0.08). Но EBS оплачивается за выделенный объём, а EFS — за фактически занятый, и холодные файлы в EFS IA/Archive стоят в разы меньше. Поэтому в итоге для общих данных EFS выходит в «средней» категории.
 
 **Закономерность.** От Block к Object растут масштаб, число потребителей и уровень абстракции, а производительность (IOPS, задержка) и стоимость за ГБ падают. Block — максимум скорости для одного сервера, File — общий доступ для многих, Object — практически бесконечный объём по минимальной цене.
+
+### 1.2. Назначение типов хранилищ
+
+| Сервис заказчика | Тип хранилища | Сервис (AWS) | Класс / тип | Обоснование |
+|---|---|---|---|---|
+| Веб-фронтенд (статика) | Object | S3 + CloudFront | Standard (бандлы), Intelligent-Tiering (фото товаров) | Масштаб, дешевизна, раздача через CDN, выдерживает всплески |
+| Виртуальные машины (API, фронтенд) | Block | EBS | gp3 | Быстрый системный диск, 3000 IOPS базово без доплаты |
+| База данных | Block | EBS | io2 Block Express | Гарантированные IOPS, стабильная sub-ms задержка, надёжность 99.999% |
+| Общий каталог | File | EFS | Regional, General Purpose, Elastic throughput | Несколько серверов в разных AZ, NFS |
+| Бэкапы и архив | Object | S3 | Standard → Standard-IA → Glacier Flexible Retrieval → Deep Archive | Жизненный цикл, минимальная стоимость, версионирование |
+
+**Контрольная точка 1.** Каждый тип данных лежит в подходящем хранилище: БД и диски ВМ — Block, общий каталог — File, статика и бэкапы — Object. Переплаты нет: io2 только у БД, остальные ВМ на gp3. Бэкапы не лежат на дисках EBS, а статика — не на EFS.
+
+### 1.3. Аналоги у провайдеров
+
+| AWS | Yandex Cloud | VK Cloud | Azure | Google Cloud |
+|---|---|---|---|---|
+| EBS (Block) | Диски Compute Cloud (network-ssd, network-ssd-io-m3) | Диски (SSD, High-IOPS SSD) | Managed Disks (Premium SSD v2, Ultra Disk) | Persistent Disk / Hyperdisk |
+| EFS (File) | File Storage (файловые хранилища Compute Cloud) | File Storage (NFS / CIFS) | Azure Files (SMB / NFS) | Filestore (NFS) |
+| S3 (Object) | Object Storage | Cloud Storage | Blob Storage | Cloud Storage (GCS) |
+| Классы S3 | стандартное / холодное / ледяное | Hotbox / Icebox | Hot / Cool / Cold / Archive | Standard / Nearline / Coldline / Archive |
+
+---
+
