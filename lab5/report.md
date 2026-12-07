@@ -242,3 +242,125 @@ WHERE s.customer_id = '48151'
 
 ---
 
+## 4. Схема хранения данных
+
+```mermaid
+flowchart TB
+    users(["Покупатели"])
+    cdn["CloudFront CDN"]
+    alb{{"ALB · L7 (Лаба 1)"}}
+
+    subgraph ZONES["VPC shopeasy 10.10.0.0/16 · три зоны доступности"]
+        direction LR
+        subgraph AZ1["AZ1"]
+            direction TB
+            vm_a["Фронтенд + API<br/>EBS gp3"]
+            mt_a["EFS mount target<br/>10.10.11.0/24"]
+            db_a[("PostgreSQL primary<br/>EBS io2")]
+        end
+        subgraph AZ2["AZ2"]
+            direction TB
+            vm_b["Фронтенд + API<br/>EBS gp3"]
+            mt_b["EFS mount target<br/>10.10.12.0/24"]
+            db_b[("PostgreSQL standby<br/>EBS io2")]
+        end
+        subgraph AZ3["AZ3"]
+            direction TB
+            vm_c["Фронтенд + API<br/>EBS gp3"]
+            mt_c["EFS mount target<br/>10.10.13.0/24"]
+            db_c[("PostgreSQL replica<br/>EBS io2")]
+        end
+    end
+
+    subgraph REG["Региональные хранилища · данные в нескольких AZ"]
+        direction LR
+        static[("shopeasy-static<br/>S3 Standard + Intelligent-Tiering<br/>версионирование")]
+        efs[("EFS Regional /mnt/shared<br/>NFSv4.1 · Standard → IA → Archive")]
+        snaps[("Снапшоты EBS и AMI<br/>в регионе · восстановление в любую AZ")]
+        backups[("shopeasy-backups<br/>S3 Standard → IA 30д → Glacier 90д → Deep Archive 365д<br/>версионирование + Object Lock")]
+    end
+
+    dr[("Резервный регион<br/>копии снапшотов + CRR бэкапов")]
+
+    users -->|HTTPS| cdn
+    cdn -->|"/static/*, /images/* (OAC)"| static
+    cdn -->|остальное| alb
+    alb --> vm_a & vm_b & vm_c
+
+    vm_a -->|NFS 2049| mt_a
+    vm_b -->|NFS 2049| mt_b
+    vm_c -->|NFS 2049| mt_c
+    mt_a & mt_b & mt_c --- efs
+
+    db_a -->|sync| db_b
+    db_a -->|async| db_c
+
+    db_b -.->|снапшоты каждые 4 ч| snaps
+    db_a -.->|WAL-G: base backup + WAL| backups
+    snaps -.->|копия| dr
+    backups -.->|CRR| dr
+
+    classDef blk fill:#E4F0FA,stroke:#1F6FB2
+    classDef fil fill:#EEF6E2,stroke:#6A9A1F
+    classDef obj fill:#FFF6E5,stroke:#C77700
+    classDef dbs fill:#F4E8F8,stroke:#8E3AA8
+    class vm_a,vm_b,vm_c blk
+    class db_a,db_b,db_c dbs
+    class efs,mt_a,mt_b,mt_c fil
+    class static,backups,snaps,dr obj
+```
+
+Цвета: синий — Block (EBS gp3), фиолетовый — Block для БД (EBS io2), зелёный — File (EFS), оранжевый — Object (S3, снапшоты).
+
+Что не нарисовали, чтобы не перегружать схему: ВМ загружают фото товаров в `shopeasy-static` через S3 Gateway Endpoint, а снапшот из региона разворачивается в том в любой AZ.
+
+---
+
+## 5. Архитектура и безопасность хранилищ
+
+### 5.1. Чек-лист выбора хранилища
+
+Шесть вопросов, которые задаются для каждого типа данных:
+
+1. Сколько потребителей: один сервер, несколько серверов или клиенты по HTTP?
+2. Нужна ли файловая семантика (папки, POSIX, блокировки)?
+3. Какие требования к IOPS и задержке?
+4. Какой объём и как он растёт?
+5. Как часто данные читаются (горячие / тёплые / холодные)?
+6. Какие требования к сохранности: сколько хранить, от чего защищать, где восстанавливать?
+
+| Вопрос | Статика | Диски ВМ | БД | Общий каталог | Бэкапы |
+|---|---|---|---|---|---|
+| 1. Потребители | миллионы клиентов через CDN | одна ВМ | один узел БД | все ВМ во всех AZ | агенты бэкапа |
+| 2. Файловая семантика | не нужна | ФС строит ОС | ФС строит ОС | нужна (NFS) | не нужна |
+| 3. IOPS / задержка | не критично (кэш CDN) | средние, 3000 IOPS | высокие, гарантированные | средние | не критично |
+| 4. Объём | сотни ГБ, растёт с каталогом | 30 ГБ на ВМ | ~1 ТБ | десятки ГБ | до петабайта |
+| 5. Частота доступа | горячие бандлы, остывающие фото | постоянно | постоянно | свежее часто, старое редко | чем старше, тем реже |
+| 6. Сохранность | версионирование | пересоздаётся из AMI | снапшоты + WAL + реплики | копии в нескольких AZ + AWS Backup | 7 лет, версионирование, Object Lock, CRR |
+| **Итог** | **S3 Standard / IT + CDN** | **EBS gp3** | **EBS io2** | **EFS** | **S3 + жизненный цикл** |
+
+### 5.2. Резервирование
+
+| Хранилище | Где живут копии | Что будет при отказе AZ |
+|---|---|---|
+| EBS gp3 (ВМ) | том реплицируется внутри своей AZ; AMI — в регионе | ASG поднимает новые ВМ из AMI в оставшихся AZ |
+| EBS io2 (БД) | том — внутри своей AZ; снапшоты — в регионе; копия — в резервном регионе | standby в AZ2 становится primary; при потере двух узлов — том из снапшота в любой AZ + досчёт WAL |
+| EFS | данные хранятся с избыточностью в нескольких AZ региона, mount target в каждой AZ | ВМ других зон продолжают работать через свои mount targets |
+| S3 | объекты автоматически хранятся минимум в трёх AZ (надёжность 11 девяток); CRR — в резервный регион | на доступ не влияет |
+
+Single Point of Failure нет: ни одна копия данных не привязана только к одной AZ.
+
+### 5.3. Безопасность
+
+| Хранилище | Шифрование | Доступ |
+|---|---|---|
+| EBS | шифрование по умолчанию (KMS), снапшоты наследуют его | только своя ВМ |
+| EFS | at rest (KMS) + TLS в канале | `sg-efs`: TCP 2049 только из `sg-api` и `sg-frontend`; Access Points по каталогам |
+| S3 static | SSE-S3 | Block Public Access, чтение только CloudFront через OAC |
+| S3 backups | SSE-KMS, отдельный ключ | bucket policy: доступ только через VPC Endpoint (`aws:SourceVpce`) и только роли бэкапа; версионирование, Object Lock, MFA Delete |
+
+Изменения в сети относительно Лабы 1: S3 Gateway Endpoint добавлен в `rt-private-a/b/c` (раньше был только в data), появилась `sg-efs`, а в `sg-api` и `sg-frontend` — исходящее правило TCP 2049 → `sg-efs`.
+
+**Контрольная точка 4.** У каждого типа данных определён тип и класс хранилища (таблица 5.1). Резервирование обосновано: снапшоты в регионе, EFS в нескольких AZ, S3 в трёх AZ плюс копии в резервном регионе.
+
+---
