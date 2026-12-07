@@ -1,0 +1,35 @@
+groups:
+  - name: shopeasy-api
+    rules:
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_request_errors_total{job="shopeasy-api"}[1m]))
+          /
+          sum(rate(http_requests_total{job="shopeasy-api"}[1m])) > 0.05
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Доля 5xx в ShopEasy API выше 5%"
+          description: "Текущая доля ошибок: {{ $value | humanizePercentage }}"
+
+      - alert: HighLatencyP95
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(http_request_duration_seconds_bucket{job="shopeasy-api"}[2m])) by (le)
+          ) > 0.5
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 времени ответа ShopEasy API выше 0.5 с"
+          description: "Текущий p95: {{ $value | humanizeDuration }}"
+
+      - alert: RequestRateSpike
+        expr: sum(rate(http_requests_total{job="shopeasy-api"}[1m])) > 0.5
+        for: 15s
+        labels:
+          severity: info
+        annotations:
+          summary: "Всплеск запросов к ShopEasy API"
+          description: "Текущая интенсивность: {{ $value | humanize }} req/s"
