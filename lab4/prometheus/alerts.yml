@@ -1,0 +1,38 @@
+groups:
+  - name: kafka-lab4
+    rules:
+      - alert: KafkaUnavailable
+        expr: up{job="kafka-exporter"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Kafka не отвечает"
+          description: "kafka-exporter недоступен 2 минуты. Оформление и сборка заказов остановлены"
+
+      - alert: PickerBacklogGrowing
+        expr: sum(kafka_consumergroup_lag{consumergroup="picker-group"}) > 50
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Сборка не успевает за потоком заказов"
+          description: "Необработанных заказов: 50 в течение 5 минут"
+
+      - alert: PickerBacklogAccelerating
+        expr: sum(kafka_consumergroup_lag{consumergroup="picker-group"}) > 100
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Отставание сборки растёт"
+          description: "Lag превысил 100 при пороге предупреждения 50 — обработка явно не справляется"
+
+      - alert: AllPickersOffline
+        expr: kafka_consumergroup_members{consumergroup="picker-group"} == 0
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Ни один сборщик не подключён"
+          description: "Заказы копятся в топике без обработки более 3 минут"
