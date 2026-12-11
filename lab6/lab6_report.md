@@ -2,7 +2,7 @@
 
 Каталог товаров ShopEasy переехал в PostgreSQL: primary + standby, read/write
 splitting, replication lag, ручной failover и мониторинг. Подробности —
-в [lab6/README.md](lab6/README.md).
+в [lab6/README.md](https://github.com/Just-ChillGuy/Organization-and-Management-of-Cloud-Infrastructure/blob/main/lab6/README.md).
 
 **Что сделано**
 
