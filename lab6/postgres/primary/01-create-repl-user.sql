@@ -1,0 +1,1 @@
+CREATE ROLE repluser WITH REPLICATION LOGIN PASSWORD 'replpassword';

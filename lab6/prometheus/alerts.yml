@@ -1,0 +1,29 @@
+groups:
+  - name: postgres-replication
+    rules:
+      - alert: PgPrimaryDown
+        expr: pg_up{job="postgres-exporter"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Primary PostgreSQL недоступен"
+          description: "Экспортёр не может подключиться к primary больше минуты"
+
+      - alert: StandbyNotStreaming
+        expr: absent(pg_stat_replication_pg_wal_lsn_diff{state="streaming"})
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Ни один standby не стримит WAL"
+          description: "Репликация прервана: нет ни одного узла в состоянии streaming"
+
+      - alert: ReplayLagHigh
+        expr: pg_stat_replication_pg_wal_lsn_diff{state="streaming"} > 52428800
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Реплика отстаёт больше чем на 50 МБ WAL"
+          description: "Текущее отставание: 100500B"
