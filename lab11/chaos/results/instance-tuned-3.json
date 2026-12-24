@@ -1,0 +1,36 @@
+{
+ "fault": 1798102203.7518232,
+ "sync_before": "pg-az3",
+ "primary_after": 1,
+ "old_primary_isolated": null,
+ "acked": 500,
+ "lost": 0,
+ "rows": {
+  "1": 500,
+  "2": 500,
+  "3": 500
+ },
+ "roles_after": [
+  "primary",
+  "streaming",
+  "streaming"
+ ],
+ "events": [
+  [
+   0.0,
+   "FAULT kill -9 frontend az1"
+  ],
+  [
+   6.7,
+   "lb tg-frontend/az1 DOWN"
+  ],
+  [
+   6.7,
+   "asg launch frontend az1"
+  ],
+  [
+   16.7,
+   "lb tg-frontend/az1 UP"
+  ]
+ ]
+}

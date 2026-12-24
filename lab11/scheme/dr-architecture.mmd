@@ -1,0 +1,67 @@
+%%{init: {'flowchart': {'wrappingWidth': 420}}}%%
+flowchart TB
+    users(["Покупатели"])
+    cf["CloudFront + WAF"]
+    r53{{"Route 53 · health checks 10 с × 3 · TTL 60 с<br/>web-origin: latency, active-active<br/>api-origin: failover, primary → secondary"}}
+
+    subgraph R1["Основной регион · eu-central-1 · VPC 10.10.0.0/16"]
+        alb1["ALB · узлы в 3 AZ"]
+        subgraph R1A["AZ1"]
+            app1a["Frontend + API"]
+            db1a[("PostgreSQL primary")]
+        end
+        subgraph R1B["AZ2"]
+            app1b["Frontend + API"]
+            db1b[("PostgreSQL standby")]
+        end
+        subgraph R1C["AZ3"]
+            app1c["Frontend + API"]
+            db1c[("PostgreSQL replica")]
+        end
+        nlb1["NLB internal<br/>ведёт на текущий primary"]
+        s31[("S3 · WAL-G, статика<br/>снапшоты EBS")]
+    end
+
+    subgraph R2["Резервный регион · eu-north-1 · VPC 10.30.0.0/16"]
+        alb2["ALB · узлы в 3 AZ"]
+        fe2["Frontend · 3 ВМ, по одной на AZ<br/>active"]
+        api2["API · 3 ВМ, по одной на AZ<br/>warm standby, ASG до 12"]
+        q2["SQS · заказы на время переключения БД"]
+        nlb2["NLB internal"]
+        db2a[("PostgreSQL standby leader · AZ1")]
+        db2b[("PostgreSQL replica · AZ2")]
+        s32[("S3 · копия WAL и статики<br/>копии снапшотов и AMI")]
+    end
+
+    users -->|HTTPS| cf
+    cf --> r53
+    r53 -->|"web · api primary"| alb1
+    r53 -->|"web"| alb2
+    r53 -.->|"FAILOVER 1 · api<br/>автоматически"| alb2
+
+    alb1 --> app1a & app1b & app1c
+    app1a & app1b & app1c --> nlb1
+    nlb1 -->|5432| db1a
+    db1a ==>|"sync"| db1b
+    db1a -->|"async"| db1c
+    db1a -.->|"WAL ≤ 60 с"| s31
+    db1b -.->|"снапшоты 1 ч"| s31
+
+    alb2 --> fe2 & api2
+    api2 -.->|"пока БД read-only"| q2
+    api2 --> nlb2
+    nlb2 --> db2a
+    db2a -->|"async"| db2b
+
+    db1a -->|"async между регионами<br/>FAILOVER 2 · promote по решению дежурного"| db2a
+    s31 -->|"CRR"| s32
+    s32 -.->|"запасной источник WAL"| db2a
+
+    classDef app fill:#E4F0FA,stroke:#1F6FB2
+    classDef dbs fill:#F4E8F8,stroke:#8E3AA8
+    classDef net fill:#EEF6E2,stroke:#6A9A1F
+    classDef obj fill:#FFF6E5,stroke:#C77700
+    class app1a,app1b,app1c,fe2,api2 app
+    class db1a,db1b,db1c,db2a,db2b dbs
+    class cf,r53,alb1,alb2,nlb1,nlb2 net
+    class s31,s32,q2 obj

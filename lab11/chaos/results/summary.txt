@@ -1,0 +1,72 @@
+
+instance-base-1 | sync pg-az2 | primary after az1 | old primary None | acked 500 lost 0 | rows [500, 500, 500]
+  events: 0.0 FAULT kill -9 frontend az1; 20.5 lb tg-frontend/az1 DOWN; 65.5 lb tg-frontend/az1 UP
+  web   total 1000 failed 68 last_failed_start 20.3s share_in_window 33% slow_ok(>1s) 0 last_slow 0.0 max_lat 0.0 failed_after_restore 0
+  read  total 1000 failed 0 last_failed_start 0.0s share_in_window 0% slow_ok(>1s) 0 last_slow 0.0 max_lat 0.0 failed_after_restore 0
+  order total 500 failed 0 last_failed_start 0.0s share_in_window 0% slow_ok(>1s) 0 last_slow 0.0 max_lat 0.0 failed_after_restore 0
+
+instance-base-2 | sync pg-az3 | primary after az1 | old primary None | acked 500 lost 0 | rows [500, 500, 500]
+  events: 0.0 FAULT kill -9 frontend az1; 18.8 lb tg-frontend/az1 DOWN; 63.8 lb tg-frontend/az1 UP
+  web   total 1000 failed 62 last_failed_start 18.6s share_in_window 33% slow_ok(>1s) 0 last_slow 0.0 max_lat 0.0 failed_after_restore 0
+  read  total 1000 failed 0 last_failed_start 0.0s share_in_window 0% slow_ok(>1s) 0 last_slow 0.0 max_lat 0.0 failed_after_restore 0
+  order total 500 failed 0 last_failed_start 0.0s share_in_window 0% slow_ok(>1s) 0 last_slow 0.0 max_lat 0.0 failed_after_restore 0
+
+instance-base-3 | sync pg-az3 | primary after az1 | old primary None | acked 500 lost 0 | rows [500, 500, 500]
+  events: 0.0 FAULT kill -9 frontend az1; 26.2 lb tg-frontend/az1 DOWN; 71.2 lb tg-frontend/az1 UP
+  web   total 1000 failed 87 last_failed_start 25.9s share_in_window 34% slow_ok(>1s) 0 last_slow 0.0 max_lat 0.0 failed_after_restore 0
+  read  total 1000 failed 0 last_failed_start 0.0s share_in_window 0% slow_ok(>1s) 0 last_slow 0.0 max_lat 0.0 failed_after_restore 0
+  order total 500 failed 0 last_failed_start 0.0s share_in_window 0% slow_ok(>1s) 0 last_slow 0.0 max_lat 0.0 failed_after_restore 0
+
+instance-tuned-1 | sync pg-az3 | primary after az1 | old primary None | acked 500 lost 0 | rows [500, 500, 500]
+  events: 0.0 FAULT kill -9 frontend az1; 5.8 lb tg-frontend/az1 DOWN; 15.8 lb tg-frontend/az1 UP
+  web   total 1000 failed 20 last_failed_start 5.8s share_in_window 34% slow_ok(>1s) 0 last_slow 0.0 max_lat 0.0 failed_after_restore 0
+  read  total 1000 failed 0 last_failed_start 0.0s share_in_window 0% slow_ok(>1s) 0 last_slow 0.0 max_lat 0.0 failed_after_restore 0
+  order total 500 failed 0 last_failed_start 0.0s share_in_window 0% slow_ok(>1s) 0 last_slow 0.0 max_lat 0.0 failed_after_restore 0
+
+instance-tuned-2 | sync pg-az3 | primary after az1 | old primary None | acked 500 lost 0 | rows [500, 500, 500]
+  events: 0.0 FAULT kill -9 frontend az1; 9.7 lb tg-frontend/az1 DOWN; 19.8 lb tg-frontend/az1 UP
+  web   total 1000 failed 33 last_failed_start 9.6s share_in_window 34% slow_ok(>1s) 0 last_slow 0.0 max_lat 0.0 failed_after_restore 0
+  read  total 1000 failed 0 last_failed_start 0.0s share_in_window 0% slow_ok(>1s) 0 last_slow 0.0 max_lat 0.0 failed_after_restore 0
+  order total 500 failed 0 last_failed_start 0.0s share_in_window 0% slow_ok(>1s) 0 last_slow 0.0 max_lat 0.0 failed_after_restore 0
+
+instance-tuned-3 | sync pg-az3 | primary after az1 | old primary None | acked 500 lost 0 | rows [500, 500, 500]
+  events: 0.0 FAULT kill -9 frontend az1; 6.7 lb tg-frontend/az1 DOWN; 16.7 lb tg-frontend/az1 UP
+  web   total 1000 failed 22 last_failed_start 6.5s share_in_window 34% slow_ok(>1s) 0 last_slow 0.0 max_lat 0.0 failed_after_restore 0
+  read  total 1000 failed 0 last_failed_start 0.0s share_in_window 0% slow_ok(>1s) 0 last_slow 0.0 max_lat 0.0 failed_after_restore 0
+  order total 500 failed 0 last_failed_start 0.0s share_in_window 0% slow_ok(>1s) 0 last_slow 0.0 max_lat 0.0 failed_after_restore 0
+
+zone-base-1 | sync pg-az3 | primary after az3 | old primary stopped | acked 744 lost 0 | rows [744, 744, 744]
+  events: 0.0 FAULT az1 isolated; 0.7 db az1 unreachable; 32.4 db az2 running; 32.9 lb tg-api/az1 DOWN; 34.7 db az3 primary; 39.1 lb tg-frontend/az1 DOWN; 39.6 db az2 streaming; 90.0 az1 restored; 90.3 db az1 running; 93.2 db az1 stopping; 94.8 db az1 stopped; 96.1 db az1 unreachable; 96.3 db az1 running; 100.8 db az1 streaming; 114.8 lb tg-api/az1 UP; 133.1 lb tg-frontend/az1 UP
+  web   total 1800 failed 131 last_failed_start 39.0s share_in_window 34% slow_ok(>1s) 0 last_slow 0.0 max_lat 10.0 failed_after_restore 0
+  read  total 1800 failed 34 last_failed_start 32.5s share_in_window 10% slow_ok(>1s) 718 last_slow 87.9 max_lat 10.0 failed_after_restore 0
+  order total 900 failed 156 last_failed_start 31.8s share_in_window 98% slow_ok(>1s) 226 last_slow 87.8 max_lat 10.0 failed_after_restore 0
+
+zone-base-2 | sync pg-az2 | primary after az2 | old primary stopped | acked 751 lost 0 | rows [751, 751, 751]
+  events: 0.0 FAULT az1 isolated; 0.7 db az1 unreachable; 30.2 lb tg-api/az1 DOWN; 32.4 db az3 running; 34.7 db az2 primary; 39.6 db az3 streaming; 42.7 lb tg-frontend/az1 DOWN; 90.0 az1 restored; 90.0 db az1 running; 93.1 db az1 stopping; 95.1 db az1 stopped; 96.2 db az1 unreachable; 96.4 db az1 streaming; 116.6 lb tg-api/az1 UP; 121.8 lb tg-frontend/az1 UP
+  web   total 1800 failed 142 last_failed_start 42.5s share_in_window 33% slow_ok(>1s) 0 last_slow 0.0 max_lat 10.0 failed_after_restore 0
+  read  total 1800 failed 28 last_failed_start 29.0s share_in_window 10% slow_ok(>1s) 781 last_slow 87.8 max_lat 10.0 failed_after_restore 0
+  order total 900 failed 149 last_failed_start 29.7s share_in_window 100% slow_ok(>1s) 254 last_slow 87.9 max_lat 10.0 failed_after_restore 0
+
+zone-base-3 | sync pg-az3 | primary after az3 | old primary stopped | acked 747 lost 0 | rows [747, 747, 747]
+  events: 0.0 FAULT az1 isolated; 0.7 db az1 unreachable; 31.1 lb tg-api/az1 DOWN; 32.7 db az2 running; 33.9 lb tg-frontend/az1 DOWN; 34.7 db az3 primary; 39.6 db az2 streaming; 90.0 az1 restored; 90.2 db az1 running; 94.8 db az1 stopping; 96.8 db az1 stopped; 98.0 db az1 unreachable; 98.2 db az1 streaming; 112.7 lb tg-api/az1 UP; 127.8 lb tg-frontend/az1 UP
+  web   total 1800 failed 113 last_failed_start 33.6s share_in_window 34% slow_ok(>1s) 0 last_slow 0.0 max_lat 10.0 failed_after_restore 0
+  read  total 1800 failed 31 last_failed_start 29.0s share_in_window 11% slow_ok(>1s) 761 last_slow 87.9 max_lat 10.0 failed_after_restore 0
+  order total 900 failed 153 last_failed_start 30.9s share_in_window 99% slow_ok(>1s) 242 last_slow 87.9 max_lat 10.0 failed_after_restore 0
+
+zone-tuned-1 | sync pg-az2 | primary after az2 | old primary stopped | acked 731 lost 0 | rows [731, 731, 731]
+  events: 0.0 FAULT az1 isolated; 0.5 db az1 unreachable; 15.8 lb tg-frontend/az1 DOWN; 17.0 lb tg-api/az1 DOWN; 22.8 db az3 running; 24.9 db az2 primary; 29.8 db az3 streaming; 90.0 az1 restored; 90.2 db az1 running; 93.7 db az1 stopping; 95.2 lb tg-frontend/az1 UP; 95.2 lb tg-api/az1 UP; 95.3 db az1 stopped; 96.6 db az1 unreachable; 96.8 db az1 streaming
+  web   total 1800 failed 53 last_failed_start 15.8s share_in_window 34% slow_ok(>1s) 0 last_slow 0.0 max_lat 10.0 failed_after_restore 0
+  read  total 1800 failed 49 last_failed_start 13.4s share_in_window 37% slow_ok(>1s) 0 last_slow 0.0 max_lat 10.0 failed_after_restore 0
+  order total 900 failed 169 last_failed_start 33.7s share_in_window 100% slow_ok(>1s) 0 last_slow 0.0 max_lat 10.0 failed_after_restore 0
+
+zone-tuned-2 | sync pg-az3 | primary after az3 | old primary stopped | acked 760 lost 0 | rows [760, 760, 760]
+  events: 0.0 FAULT az1 isolated; 0.6 db az1 unreachable; 16.1 lb tg-api/az1 DOWN; 19.2 db az2 running; 19.7 lb tg-frontend/az1 DOWN; 21.3 db az3 primary; 26.2 db az2 streaming; 90.0 az1 restored; 90.2 db az1 running; 92.6 db az1 stopping; 93.8 db az1 stopped; 94.9 db az1 unreachable; 95.1 db az1 running; 99.6 db az1 streaming; 99.9 lb tg-frontend/az1 UP; 99.9 lb tg-api/az1 UP
+  web   total 1800 failed 66 last_failed_start 19.6s share_in_window 34% slow_ok(>1s) 0 last_slow 0.0 max_lat 10.0 failed_after_restore 0
+  read  total 1800 failed 47 last_failed_start 13.7s share_in_window 34% slow_ok(>1s) 0 last_slow 0.0 max_lat 10.0 failed_after_restore 0
+  order total 900 failed 140 last_failed_start 28.0s share_in_window 100% slow_ok(>1s) 0 last_slow 0.0 max_lat 10.0 failed_after_restore 0
+
+zone-tuned-3 | sync pg-az3 | primary after az3 | old primary stopped | acked 777 lost 0 | rows [777, 777, 777]
+  events: 0.0 FAULT az1 isolated; 0.6 db az1 unreachable; 15.6 db az2 running; 16.3 lb tg-frontend/az1 DOWN; 17.5 lb tg-api/az1 DOWN; 17.9 db az3 primary; 22.8 db az2 streaming; 90.0 az1 restored; 90.1 db az1 running; 92.1 db az1 stopping; 93.3 db az1 stopped; 94.4 db az1 unreachable; 94.6 db az1 streaming; 99.7 lb tg-frontend/az1 UP; 99.7 lb tg-api/az1 UP
+  web   total 1800 failed 54 last_failed_start 16.1s share_in_window 34% slow_ok(>1s) 0 last_slow 0.0 max_lat 10.0 failed_after_restore 0
+  read  total 1800 failed 51 last_failed_start 14.9s share_in_window 34% slow_ok(>1s) 0 last_slow 0.0 max_lat 10.0 failed_after_restore 0
+  order total 900 failed 123 last_failed_start 24.6s share_in_window 100% slow_ok(>1s) 0 last_slow 0.0 max_lat 10.0 failed_after_restore 0

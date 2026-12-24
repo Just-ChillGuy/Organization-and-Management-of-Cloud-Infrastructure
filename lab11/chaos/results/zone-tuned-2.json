@@ -1,0 +1,84 @@
+{
+ "fault": 1798102600.564159,
+ "sync_before": "pg-az3",
+ "primary_after": 3,
+ "old_primary_isolated": "stopped",
+ "acked": 760,
+ "lost": 0,
+ "rows": {
+  "1": 760,
+  "2": 760,
+  "3": 760
+ },
+ "roles_after": [
+  "streaming",
+  "streaming",
+  "primary"
+ ],
+ "events": [
+  [
+   0.0,
+   "FAULT az1 isolated"
+  ],
+  [
+   0.6,
+   "db az1 unreachable"
+  ],
+  [
+   16.1,
+   "lb tg-api/az1 DOWN"
+  ],
+  [
+   19.2,
+   "db az2 running"
+  ],
+  [
+   19.7,
+   "lb tg-frontend/az1 DOWN"
+  ],
+  [
+   21.3,
+   "db az3 primary"
+  ],
+  [
+   26.2,
+   "db az2 streaming"
+  ],
+  [
+   90.0,
+   "az1 restored"
+  ],
+  [
+   90.2,
+   "db az1 running"
+  ],
+  [
+   92.6,
+   "db az1 stopping"
+  ],
+  [
+   93.8,
+   "db az1 stopped"
+  ],
+  [
+   94.9,
+   "db az1 unreachable"
+  ],
+  [
+   95.1,
+   "db az1 running"
+  ],
+  [
+   99.6,
+   "db az1 streaming"
+  ],
+  [
+   99.9,
+   "lb tg-frontend/az1 UP"
+  ],
+  [
+   99.9,
+   "lb tg-api/az1 UP"
+  ]
+ ]
+}
